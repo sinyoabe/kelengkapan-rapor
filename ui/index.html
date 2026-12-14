@@ -625,7 +625,7 @@
 
       <div class="class-footer-bar">
         <span>Pilih rombel untuk membuka daftar peserta didik</span>
-      <button type="button" class="btn-logout-mini" onclick="logoutApp()">Keluar</button>
+      <button type="button" class="btn-logout-mini" onclick="handleLogout()">Keluar</button>
       </div>
     </div>
   </div>
@@ -1208,6 +1208,8 @@
     }
 
     function handleLogout() {
+      const cs = document.getElementById('classScreen'); if (cs) cs.style.display = 'none';
+      sessionStorage.removeItem('rapor_selected_class');
       sessionStorage.removeItem("rapor_auth");
       sessionStorage.removeItem("rapor_selected_class");
       document.getElementById("loginUser").value = "";
