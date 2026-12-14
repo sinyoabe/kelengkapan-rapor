@@ -642,32 +642,51 @@
       border-color: rgba(253, 186, 116, 0.65) !important;
       box-shadow: 0 4px 14px rgba(249, 115, 22, 0.20) !important;
     }
-    #fabDownloadExcel {
-      position: fixed;
-      right: 24px;
-      bottom: 76px;
-      z-index: 998;
-      background: linear-gradient(135deg, #16a34a, #15803d);
-      color: #ffffff;
-      border: none;
-      padding: 11px 18px;
-      border-radius: 999px;
-      font-size: 13.5px;
-      font-weight: 700;
-      cursor: pointer;
-      display: none;
-      align-items: center;
-      gap: 7px;
-      box-shadow: 0 6px 18px rgba(22, 163, 74, 0.35);
-      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    #fabDownloadExcel,
+    #fabDownloadPdf,
+    .fab-pdf {
+      position: fixed !important;
+      right: 24px !important;
+      width: 195px !important;
+      height: 44px !important;
+      padding: 0 16px !important;
+      border-radius: 12px !important;
+      font-size: 13.5px !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.2px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 8px !important;
+      border: none !important;
+      cursor: pointer !important;
+      box-sizing: border-box !important;
+      white-space: nowrap !important;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease !important;
     }
-    #fabDownloadExcel:hover {
-      transform: translateY(-2px);
-      background: linear-gradient(135deg, #15803d, #166534);
-      box-shadow: 0 8px 22px rgba(22, 163, 74, 0.45);
+    #fabDownloadExcel {
+      bottom: 76px !important;
+      z-index: 998 !important;
+      background: linear-gradient(135deg, #16a34a, #15803d) !important;
+      color: #ffffff !important;
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.32) !important;
+    }
+    #fabDownloadPdf,
+    .fab-pdf {
+      bottom: 22px !important;
+      z-index: 999 !important;
+      box-shadow: 0 6px 16px rgba(220, 38, 38, 0.32) !important;
+    }
+    #fabDownloadExcel:hover,
+    #fabDownloadPdf:hover,
+    .fab-pdf:hover {
+      transform: translateY(-2px) !important;
+      filter: brightness(1.05) !important;
     }
     @media print {
-      #fabDownloadExcel { display: none !important; }
+      #fabDownloadExcel,
+      #fabDownloadPdf,
+      .fab-pdf { display: none !important; }
     }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -1629,10 +1648,10 @@
 
       const isHiddenOverlay = (!cs || cs.style.display === "none") && (!ls || ls.style.display === "none");
       if (isHiddenOverlay && cls) {
-        fabXls.style.display = "inline-flex";
+        fabXls.style.setProperty("display", "inline-flex", "important");
         fabXls.innerHTML = `📊 Download Excel (${cls})`;
       } else {
-        fabXls.style.display = "none";
+        fabXls.style.setProperty("display", "none", "important");
       }
     }
 
