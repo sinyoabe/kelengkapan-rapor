@@ -1636,8 +1636,21 @@
       }
     }
 
-    function downloadClassExcel() {
-      if (typeof XLSX === "undefined") {
+    async function ensureStyledXlsxLib() {
+      if (window.XLSX && window.XLSX.version && window.__styledXlsxReady) return window.XLSX;
+      await new Promise((resolve) => {
+        const sc = document.createElement("script");
+        sc.src = "https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js";
+        sc.onload = () => { window.__styledXlsxReady = true; resolve(); };
+        sc.onerror = () => resolve();
+        document.head.appendChild(sc);
+      });
+      return window.XLSX;
+    }
+
+    async function downloadClassExcel() {
+      const X = await ensureStyledXlsxLib();
+      if (!X) {
         alert("Library Excel belum siap, silakan tunggu sebentar atau refresh halaman.");
         return;
       }
@@ -1666,49 +1679,164 @@
         return;
       }
 
-      // Susun data rapi per kolom standar Kelengkapan Rapor SD
-      const rows = classStudents.map((s, i) => ({
-        "No": i + 1,
-        "Kelas": cls,
-        "Nama Peserta Didik": String(s.nama_siswa || s.nama || "").trim().toUpperCase(),
-        "NISN": String(s.nisn || "").trim(),
-        "NIS": String(s.nis || "").trim(),
-        "Tempat Lahir": String(s.tempat_lahir || "").trim(),
-        "Tanggal Lahir": String(s.tanggal_lahir || "").trim(),
-        "Jenis Kelamin": String(s.jenis_kelamin || s.jk || "").trim(),
-        "Agama": String(s.agama || "").trim(),
-        "Pendidikan Sebelumnya": String(s.pendidikan_sebelumnya || s.asal_tk || "").trim(),
-        "Alamat Peserta Didik": String(s.alamat_siswa || s.alamat || "").trim(),
-        "Nama Ayah": String(s.nama_ayah || "").trim(),
-        "Nama Ibu": String(s.nama_ibu || "").trim(),
-        "Pekerjaan Ayah": String(s.pekerjaan_ayah || "").trim(),
-        "Pekerjaan Ibu": String(s.pekerjaan_ibu || "").trim(),
-        "Alamat Orang Tua (Jalan)": String(s.jalan_ortu || s.alamat_ortu || "").trim(),
-        "Kelurahan/Desa": String(s.kelurahan || s.desa || "").trim(),
-        "Kecamatan": String(s.kecamatan || "").trim(),
-        "Kabupaten/Kota": String(s.kabupaten || s.kota || "").trim(),
-        "Provinsi": String(s.provinsi || "").trim(),
-        "Nama Wali": String(s.nama_wali || "").trim(),
-        "Pekerjaan Wali": String(s.pekerjaan_wali || "").trim(),
-        "Alamat Wali": String(s.alamat_wali || "").trim()
-      }));
+      const headers = [
+        "No", "Kelas", "Nama Peserta Didik", "NISN", "NIS",
+        "Tempat Lahir", "Tanggal Lahir", "Jenis Kelamin", "Agama",
+        "Pendidikan Sebelumnya", "Alamat Peserta Didik",
+        "Nama Ayah", "Nama Ibu", "Pekerjaan Ayah", "Pekerjaan Ibu",
+        "Alamat Orang Tua (Jalan)", "Kelurahan/Desa", "Kecamatan",
+        "Kabupaten/Kota", "Provinsi", "Nama Wali", "Pekerjaan Wali", "Alamat Wali"
+      ];
 
-      const ws = XLSX.utils.json_to_sheet(rows);
+      const rawRows = classStudents.map((s, i) => [
+        i + 1,
+        cls,
+        String(s.nama_siswa || s.nama || "").trim().toUpperCase(),
+        String(s.nisn || "").trim(),
+        String(s.nis || "").trim(),
+        String(s.tempat_lahir || "").trim(),
+        String(s.tanggal_lahir || "").trim(),
+        String(s.jenis_kelamin || s.jk || "").trim(),
+        String(s.agama || "").trim(),
+        String(s.pendidikan_sebelumnya || s.asal_tk || "").trim(),
+        String(s.alamat_siswa || s.alamat || "").trim(),
+        String(s.nama_ayah || "").trim(),
+        String(s.nama_ibu || "").trim(),
+        String(s.pekerjaan_ayah || "").trim(),
+        String(s.pekerjaan_ibu || "").trim(),
+        String(s.jalan_ortu || s.alamat_ortu || "").trim(),
+        String(s.kelurahan || s.desa || "").trim(),
+        String(s.kecamatan || "").trim(),
+        String(s.kabupaten || s.kota || "").trim(),
+        String(s.provinsi || "").trim(),
+        String(s.nama_wali || "").trim(),
+        String(s.pekerjaan_wali || "").trim(),
+        String(s.alamat_wali || "").trim()
+      ]);
 
-      // Atur lebar setiap kolom secara otomatis agar teks tidak terpotong saat dibuka di Excel
-      const headers = Object.keys(rows[0]);
-      ws["!cols"] = headers.map((h) => {
-        let maxLen = h.length + 3;
-        rows.forEach((r) => {
-          const val = String(r[h] || "");
-          if (val.length + 3 > maxLen) maxLen = Math.min(val.length + 3, 45);
+      // Susun AoA dengan 3 baris Kop Formal di atas tabel
+      const aoa = [
+        ["DATA KELENGKAPAN RAPOR PESERTA DIDIK"],
+        [`SD NEGERI SENDANGMULYO 04 SEMARANG  —  ROMBEL / KELAS ${cls}`],
+        [],
+        headers,
+        ...rawRows
+      ];
+
+      const ws = X.utils.aoa_to_sheet(aoa);
+
+      // Merge kop judul melintasi seluruh kolom tabel
+      const lastCol = headers.length - 1;
+      ws["!merges"] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: lastCol } },
+        { s: { r: 1, c: 0 }, e: { r: 1, c: lastCol } }
+      ];
+
+      // Definisi Style Formal Biru & Oranye
+      const borderThin = {
+        top: { style: "thin", color: { rgb: "CBD5E1" } },
+        bottom: { style: "thin", color: { rgb: "CBD5E1" } },
+        left: { style: "thin", color: { rgb: "CBD5E1" } },
+        right: { style: "thin", color: { rgb: "CBD5E1" } }
+      };
+
+      const titleStyle = {
+        font: { name: "Calibri", sz: 14, bold: true, color: { rgb: "FFFFFF" } },
+        fill: { fgColor: { rgb: "1E3A8A" } }, // Biru Navy Formal
+        alignment: { horizontal: "left", vertical: "center" }
+      };
+
+      const subtitleStyle = {
+        font: { name: "Calibri", sz: 11, bold: true, color: { rgb: "FFFFFF" } },
+        fill: { fgColor: { rgb: "EA580C" } }, // Oranye Hangat Formal
+        alignment: { horizontal: "left", vertical: "center" }
+      };
+
+      const headerStyle = {
+        font: { name: "Calibri", sz: 11, bold: true, color: { rgb: "FFFFFF" } },
+        fill: { fgColor: { rgb: "1D4ED8" } }, // Biru Royal Header
+        alignment: { horizontal: "center", vertical: "center", wrapText: true },
+        border: {
+          top: { style: "medium", color: { rgb: "1E3A8A" } },
+          bottom: { style: "medium", color: { rgb: "F97316" } }, // Garis aksen oranye di bawah header
+          left: { style: "thin", color: { rgb: "3B82F6" } },
+          right: { style: "thin", color: { rgb: "3B82F6" } }
+        }
+      };
+
+      // Terapkan style pada Kop (baris 0 & 1)
+      for (let c = 0; c <= lastCol; c++) {
+        const cTitle = X.utils.encode_cell({ r: 0, c });
+        if (!ws[cTitle]) ws[cTitle] = { v: "", t: "s" };
+        ws[cTitle].s = titleStyle;
+
+        const cSub = X.utils.encode_cell({ r: 1, c });
+        if (!ws[cSub]) ws[cSub] = { v: "", t: "s" };
+        ws[cSub].s = subtitleStyle;
+      }
+
+      // Terapkan style pada Header Tabel (baris 3)
+      for (let c = 0; c <= lastCol; c++) {
+        const addr = X.utils.encode_cell({ r: 3, c });
+        if (ws[addr]) ws[addr].s = headerStyle;
+      }
+
+      // Terapkan style pada setiap baris data (baris 4 dst.) dengan zebra Biru Lembut & Oranye Lembut
+      const centerCols = new Set([0, 1, 3, 4, 7, 8]); // No, Kelas, NISN, NIS, JK, Agama
+      rawRows.forEach((_, rIdx) => {
+        const excelRow = rIdx + 4;
+        const isEven = rIdx % 2 === 1;
+        const rowFill = isEven
+          ? { fgColor: { rgb: "FFF7ED" } } // Oranye sangat lembut (zebra)
+          : { fgColor: { rgb: "EFF6FF" } }; // Biru sangat lembut (zebra)
+
+        for (let c = 0; c <= lastCol; c++) {
+          const addr = X.utils.encode_cell({ r: excelRow, c });
+          if (!ws[addr]) ws[addr] = { v: "", t: "s" };
+          // Pastikan NISN & NIS tersimpan sebagai teks agar angka 0 di depan tidak hilang
+          if (c === 3 || c === 4) ws[addr].t = "s";
+
+          ws[addr].s = {
+            font: {
+              name: "Calibri",
+              sz: 10.5,
+              bold: (c === 2), // Nama Peserta Didik ditebalkan agar tegas
+              color: { rgb: c === 1 ? "C2410C" : "0F172A" } // Kelas warna oranye tua aksen
+            },
+            fill: rowFill,
+            alignment: {
+              horizontal: centerCols.has(c) ? "center" : "left",
+              vertical: "center"
+            },
+            border: borderThin
+          };
+        }
+      });
+
+      // Tinggi baris kop, header, dan isi agar lega & proporsional
+      ws["!rows"] = [
+        { hpt: 28 }, // Judul utama
+        { hpt: 22 }, // Subjudul kelas
+        { hpt: 10 }, // Spasi
+        { hpt: 28 }, // Header tabel
+        ...rawRows.map(() => ({ hpt: 21 }))
+      ];
+
+      // Lebar kolom otomatis menyesuaikan isi terpanjang
+      ws["!cols"] = headers.map((h, cIdx) => {
+        let maxLen = h.length + 4;
+        rawRows.forEach((r) => {
+          const val = String(r[cIdx] || "");
+          if (val.length + 4 > maxLen) maxLen = Math.min(val.length + 4, 48);
         });
+        if (cIdx === 0) return { wch: 6 };
+        if (cIdx === 1) return { wch: 9 };
         return { wch: maxLen };
       });
 
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, `Kelas ${cls}`);
-      XLSX.writeFile(wb, `Data_Rapor_SDN_Sendangmulyo_04_Kelas_${cls}.xlsx`);
+      const wb = X.utils.book_new();
+      X.utils.book_append_sheet(wb, ws, `Kelas ${cls}`);
+      X.writeFile(wb, `Data_Rapor_SDN_Sendangmulyo_04_Kelas_${cls}.xlsx`);
     }
 
     (function initExcelFabButton() {
