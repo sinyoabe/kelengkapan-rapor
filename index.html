@@ -625,8 +625,7 @@
 
       <div class="class-footer-bar">
         <span>Pilih rombel untuk membuka daftar peserta didik</span>
-        <button id="activeClassBtn" class="btn-blue" onclick="showClassSelector()" title="Ganti Kelas">🏫 Ganti Kelas</button>
-      <button type="button" class="btn-logout-mini" onclick="logoutApp()">Keluar</button>
+        <button type="button" class="btn-logout-mini" onclick="logoutApp()">Keluar</button>
       </div>
     </div>
   </div>
@@ -1359,6 +1358,27 @@
       }
     }
 
+    function ensureClassSwitcherButton() {
+      const logoutBtn = document.querySelector('button[onclick*="logoutApp"]');
+      if (!logoutBtn) return;
+
+      let btn = document.getElementById("activeClassBtn");
+      if (!btn) {
+        btn = document.createElement("button");
+        btn.id = "activeClassBtn";
+        btn.type = "button";
+        btn.className = "btn-blue";
+        btn.title = "Pindah / Ganti Kelas";
+        btn.style.cssText = "background:#2563eb; color:#ffffff; border:none; padding:6px 12px; border-radius:6px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:5px; white-space:nowrap;";
+        btn.onclick = function() { showClassSelector(); };
+        logoutBtn.parentNode.insertBefore(btn, logoutBtn);
+      }
+      const cls = selectedClass || sessionStorage.getItem("rapor_selected_class") || "";
+      btn.textContent = cls ? `🏫 Kelas ${cls}` : "🏫 Ganti Kelas";
+    }
+    window.addEventListener("DOMContentLoaded", ensureClassSwitcherButton);
+    setTimeout(ensureClassSwitcherButton, 300);
+
     function showClassSelector() {
       const cs = document.getElementById("classScreen");
       const fab = document.getElementById("fabDownloadPdf");
@@ -1388,6 +1408,8 @@
       const badge = document.getElementById("activeClassBtn");
       if (cs) cs.style.display = "none";
       if (fab) fab.style.display = "inline-flex";
+      ensureClassSwitcherButton();
+      const badge = document.getElementById("activeClassBtn");
       if (badge) badge.textContent = "🏫 Kelas " + clsName;
       if (typeof renderStudentDropdown === "function") {
         renderStudentDropdown();
