@@ -1200,7 +1200,7 @@
         selectedClass = "";
         sessionStorage.removeItem("rapor_selected_class");
         showClassSelector();
-        if (typeof initApp === "function") initApp();
+        loadRaporExcelAuto();
       
         if (!sessionStorage.getItem("rapor_selected_class")) { showClassSelector(); } else { const b = document.getElementById("activeClassBtn"); if (b) b.textContent = "🏫 Kelas " + sessionStorage.getItem("rapor_selected_class"); }
         } else {
@@ -1362,6 +1362,47 @@
       }
     }
 
+    async function loadRaporExcelAuto() {
+      try {
+        if (typeof studentsData !== "undefined" && Array.isArray(studentsData) && studentsData.length > 0) {
+          renderStudentDropdown();
+          return;
+        }
+        const res = await fetch("datasiswa.xlsx?v=" + Date.now());
+        if (!res.ok) throw new Error("Gagal mengambil datasiswa.xlsx");
+        const buf = await res.arrayBuffer();
+        const wb = XLSX.read(buf, { type: "array" });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(ws, { defval: "" });
+
+        const mapped = rows.map((r) => {
+          const obj = {};
+          for (const k of Object.keys(r)) {
+            obj[k.trim().toLowerCase().replace(/\s+/g, "_")] = r[k];
+            obj[k.trim()] = r[k];
+          }
+          obj.nama_siswa = r["Nama Peserta Didik"] || r["NAMA PESERTA DIDIK"] || r["Nama Siswa"] || r["NAMA SISWA"] || r["Nama"] || r["NAMA"] || obj.nama_siswa || "";
+          return obj;
+        }).filter(s => String(s.nama_siswa || "").trim() !== "");
+
+        if (typeof studentsData !== "undefined") {
+          studentsData.length = 0;
+          studentsData.push(...mapped);
+        } else {
+          window.studentsData = mapped;
+        }
+
+        const badge = document.querySelector(".status-badge, .badge, #statusBadge");
+        if (badge && badge.textContent.includes("Memuat")) {
+          badge.textContent = `Web Browser (${mapped.length} Siswa)`;
+          badge.style.background = "#16a34a";
+        }
+        renderStudentDropdown();
+      } catch (err) {
+        console.error("Auto-load Excel error:", err);
+      }
+    }
+
     function ensureClassSwitcherButton() {
       const toolbarLogout = document.querySelector('.toolbar button[onclick*="logoutApp"]');
       if (!toolbarLogout) return;
@@ -1401,7 +1442,9 @@
       if (cs) cs.style.display = "none";
       if (fab) fab.style.display = "inline-flex";
       ensureClassSwitcherButton();
-      if (typeof renderStudentDropdown === "function") {
+      if (!studentsData || studentsData.length === 0) {
+        loadRaporExcelAuto();
+      } else {
         renderStudentDropdown();
       }
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1409,12 +1452,12 @@
 
     // EKSEKUSI SAAT APLIKASI DIBUKA
     ensureClassSwitcherButton();
+    loadRaporExcelAuto();
     if (sessionStorage.getItem("rapor_auth") === "1") {
       document.getElementById("loginScreen").style.display = "none";
       selectedClass = "";
       sessionStorage.removeItem("rapor_selected_class");
       showClassSelector();
-      if (typeof initApp === "function") initApp();
     }
   </script>
 </body>
