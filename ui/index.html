@@ -1051,32 +1051,29 @@
         const pages = Array.from(document.querySelectorAll(".preview-container .page"));
         if (!pages.length) return;
 
-        // Ambil instance jsPDF & html2canvas dari bundle html2pdf
-        const worker = html2pdf().set({
-          margin: 0,
-          image: { type: "jpeg", quality: 0.98 },
-          html2canvas: { scale: 2, useCORS: true, logging: false, scrollY: 0 },
-          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
-        });
+        let pdf = null;
 
-        await worker.from(pages[0]).toPdf();
-        const pdf = await worker.get("pdf");
-
-        for (let i = 1; i < pages.length; i++) {
-          const pageCanvas = await html2pdf()
+        for (let i = 0; i < pages.length; i++) {
+          const worker = html2pdf()
             .set({
-              html2canvas: { scale: 2, useCORS: true, logging: false, scrollY: 0 }
+              html2canvas: { scale: 2, useCORS: true, logging: false, scrollY: 0 },
+              jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
             })
-            .from(pages[i])
-            .toCanvas()
-            .get("canvas");
+            .from(pages[i]);
 
-          const imgData = pageCanvas.toDataURL("image/jpeg", 0.98);
-          pdf.addPage("a4", "portrait");
+          const canvas = await worker.toCanvas().get("canvas");
+          const imgData = canvas.toDataURL("image/jpeg", 0.98);
+
+          if (i === 0) {
+            pdf = await worker.get("pdf");
+          } else {
+            pdf.addPage("a4", "portrait");
+          }
+
           pdf.addImage(imgData, "JPEG", 0, 0, 210, 297);
         }
 
-        pdf.save(filename);
+        if (pdf) pdf.save(filename);
       } catch (err) {
         alert("Gagal membuat PDF: " + err);
       } finally {
