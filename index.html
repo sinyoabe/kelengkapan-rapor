@@ -427,7 +427,7 @@
     }
 
   </style>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
 <body>
@@ -1052,12 +1052,8 @@
         const pages = Array.from(document.querySelectorAll(".preview-container .page"));
         if (!pages.length) return;
 
-        const JsPDFConstructor = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
-        if (!JsPDFConstructor) {
-          throw new Error("Library jsPDF belum termuat, silakan refresh halaman.");
-        }
-
-        const pdf = new JsPDFConstructor({
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({
           orientation: "portrait",
           unit: "mm",
           format: "a4",
