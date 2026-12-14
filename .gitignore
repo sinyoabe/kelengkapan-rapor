@@ -1,0 +1,12 @@
+# Hasil kompilasi Rust / Tauri (ukuran sangat besar)
+src-tauri/target/
+target/
+
+# File sementara & log
+*.log
+.DS_Store
+Thumbs.db
+
+# Opsional: Hapus tanda '#' di bawah jika datasiswa.xlsx (NIK/NISN siswa) tidak ingin dipublikasikan ke repo publik
+# datasiswa.xlsx
+# ui/datasiswa.xlsx

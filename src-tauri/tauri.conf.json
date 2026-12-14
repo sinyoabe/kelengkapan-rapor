@@ -1,0 +1,30 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "kelengkapan-rapor",
+  "version": "0.1.0",
+  "identifier": "id.sch.kelengkapan.rapor",
+  "build": {
+    "frontendDist": "../ui",
+    "devUrl": "http://localhost:4400",
+    "beforeDevCommand": "python3 -m http.server 4400 -d ui",
+    "beforeBuildCommand": ""
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "Kelengkapan Rapor SD - Tauri",
+        "width": 1150,
+        "height": 850,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all"
+  }
+}
