@@ -1197,6 +1197,9 @@
       if (valid) {
         sessionStorage.setItem("rapor_auth", "1");
         document.getElementById("loginScreen").style.display = "none";
+        selectedClass = "";
+        sessionStorage.removeItem("rapor_selected_class");
+        showClassSelector();
       
         if (!sessionStorage.getItem("rapor_selected_class")) { showClassSelector(); } else { const b = document.getElementById("activeClassBtn"); if (b) b.textContent = "🏫 Kelas " + sessionStorage.getItem("rapor_selected_class"); }
         } else {
@@ -1379,6 +1382,24 @@
     window.addEventListener("DOMContentLoaded", ensureClassSwitcherButton);
     setTimeout(ensureClassSwitcherButton, 300);
 
+    function ensureClassSwitcherButton() {
+      const logoutBtn = document.querySelector('button[onclick*="logoutApp"]');
+      if (!logoutBtn) return;
+
+      let btn = document.getElementById("activeClassBtn");
+      if (!btn) {
+        btn = document.createElement("button");
+        btn.id = "activeClassBtn";
+        btn.type = "button";
+        btn.title = "Pindah / Ganti Kelas";
+        btn.style.cssText = "background:#2563eb; color:#ffffff; border:none; padding:6px 12px; border-radius:6px; font-size:13px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:5px; white-space:nowrap; margin-right:6px;";
+        btn.onclick = function() { showClassSelector(); };
+        logoutBtn.parentNode.insertBefore(btn, logoutBtn);
+      }
+      const cls = selectedClass || "";
+      btn.textContent = cls ? `🏫 Kelas ${cls}` : "🏫 Ganti Kelas";
+    }
+
     function showClassSelector() {
       const cs = document.getElementById("classScreen");
       const fab = document.getElementById("fabDownloadPdf");
@@ -1389,15 +1410,7 @@
       }
       if (cs) cs.style.display = "flex";
       if (fab) fab.style.display = "none";
-    }
-
-    function getStudentClassByIndex(s, idx) {
-      const explicit = (s.kelas || s.KELAS || "").toString().trim().toUpperCase();
-      if (explicit) return explicit;
-      const byNo = NO_ROMBEL_MAP[String(idx + 1)];
-      if (byNo) return byNo;
-      const nm = (s.nama_siswa || "").trim().toUpperCase();
-      return ROMBEL_MAP[nm] || "";
+      ensureClassSwitcherButton();
     }
 
     function selectClass(clsName) {
@@ -1407,11 +1420,7 @@
       const fab = document.getElementById("fabDownloadPdf");
       if (cs) cs.style.display = "none";
       if (fab) fab.style.display = "inline-flex";
-      if (typeof ensureClassSwitcherButton === "function") {
-        ensureClassSwitcherButton();
-      }
-      const badge = document.getElementById("activeClassBtn");
-      if (badge) badge.textContent = "🏫 Kelas " + clsName;
+      ensureClassSwitcherButton();
       if (typeof renderStudentDropdown === "function") {
         renderStudentDropdown();
       }
@@ -1419,31 +1428,21 @@
     }
 
     // EKSEKUSI SAAT APLIKASI DIBUKA
-    (async function boot() {
+    window.addEventListener("DOMContentLoaded", () => {
+      ensureClassSwitcherButton();
       if (sessionStorage.getItem("rapor_auth") === "1") {
         document.getElementById("loginScreen").style.display = "none";
-      
-        if (!sessionStorage.getItem("rapor_selected_class")) { showClassSelector(); } else { const b = document.getElementById("activeClassBtn"); if (b) b.textContent = "🏫 Kelas " + sessionStorage.getItem("rapor_selected_class"); }
-        }
-      const savedLogo = localStorage.getItem("rapor_school_logo");
-      if (savedLogo) document.getElementById("schoolLogoImg").src = savedLogo;
-
-      // Coba muat dari Rust Embedded / datasiswa.xlsx terlebih dahulu
-      const loaded = await syncLocalDatasiswa(true);
-      if (!loaded) {
-        const cached = localStorage.getItem("rapor_students_cache");
-        if (cached) {
-          try {
-            const parsedCache = JSON.parse(cached);
-            if (Array.isArray(parsedCache) && parsedCache.length > 0) {
-              studentsData = parsedCache;
-            }
-          } catch (e) {}
-        }
-        populateDropdown();
-        renderStudent(0);
+        selectedClass = "";
+        sessionStorage.removeItem("rapor_selected_class");
+        showClassSelector();
+        // Setiap refresh halaman, selalu tampilkan layar pilih kelas terlebih dahulu
+        selectedClass = "";
+        sessionStorage.removeItem("rapor_selected_class");
+        showClassSelector();
       }
-    })();
+    });
+    setInterval(ensureClassSwitcherButton, 1000);
+
   </script>
 </body>
 </html>
