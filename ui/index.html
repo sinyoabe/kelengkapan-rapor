@@ -426,6 +426,117 @@
       .fab-pdf { display: none !important; }
     }
 
+    /* LAYAR PILIH KELAS SETELAH LOGIN */
+    .class-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 50%, #f0fdf4 100%);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow-y: auto;
+    }
+    .class-card {
+      width: 100%;
+      max-width: 640px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(16px);
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 32px 28px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+      text-align: center;
+      animation: cardFadeUp 0.45s ease;
+    }
+    .class-welcome {
+      font-size: 20px;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0 0 6px 0;
+      line-height: 1.35;
+    }
+    .class-subtitle {
+      font-size: 14px;
+      color: #475569;
+      margin: 0 0 24px 0;
+    }
+    .class-groups {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: left;
+    }
+    .class-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+    .class-grade-label {
+      min-width: 74px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+    }
+    .class-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex: 1;
+    }
+    .btn-class {
+      min-width: 56px;
+      padding: 8px 16px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .btn-class:hover {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+    }
+    .class-footer-bar {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #64748b;
+    }
+    .btn-logout-mini {
+      background: transparent;
+      border: 1px solid #cbd5e1;
+      color: #475569;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-logout-mini:hover {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+    @media print {
+      .class-screen { display: none !important; }
+    }
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
@@ -449,6 +560,74 @@
       <button type="submit" class="login-btn">Masuk</button>
       <div id="loginError" class="login-error"></div>
     </form>
+  </div>
+
+    <!-- LAYAR PILIH KELAS -->
+  <div id="classScreen" class="class-screen">
+    <div class="class-card">
+      <div id="classLogoWrap" style="margin-bottom: 12px;"></div>
+      <h2 class="class-welcome">Selamat Datang Bapak/Ibu Guru<br>SDN Sendangmulyo 04</h2>
+      <p class="class-subtitle">Silakan pilih kelas Anda :</p>
+
+      <div class="class-groups">
+        <div class="class-row">
+          <span class="class-grade-label">Kelas 1</span>
+          <div class="class-buttons">
+            <button type="button" class="btn-class" onclick="selectClass('1A')">1A</button>
+            <button type="button" class="btn-class" onclick="selectClass('1B')">1B</button>
+            <button type="button" class="btn-class" onclick="selectClass('1C')">1C</button>
+            <button type="button" class="btn-class" onclick="selectClass('1D')">1D</button>
+          </div>
+        </div>
+        <div class="class-row">
+          <span class="class-grade-label">Kelas 2</span>
+          <div class="class-buttons">
+            <button type="button" class="btn-class" onclick="selectClass('2A')">2A</button>
+            <button type="button" class="btn-class" onclick="selectClass('2B')">2B</button>
+            <button type="button" class="btn-class" onclick="selectClass('2C')">2C</button>
+            <button type="button" class="btn-class" onclick="selectClass('2D')">2D</button>
+          </div>
+        </div>
+        <div class="class-row">
+          <span class="class-grade-label">Kelas 3</span>
+          <div class="class-buttons">
+            <button type="button" class="btn-class" onclick="selectClass('3A')">3A</button>
+            <button type="button" class="btn-class" onclick="selectClass('3B')">3B</button>
+            <button type="button" class="btn-class" onclick="selectClass('3C')">3C</button>
+          </div>
+        </div>
+        <div class="class-row">
+          <span class="class-grade-label">Kelas 4</span>
+          <div class="class-buttons">
+            <button type="button" class="btn-class" onclick="selectClass('4A')">4A</button>
+            <button type="button" class="btn-class" onclick="selectClass('4B')">4B</button>
+            <button type="button" class="btn-class" onclick="selectClass('4C')">4C</button>
+          </div>
+        </div>
+        <div class="class-row">
+          <span class="class-grade-label">Kelas 5</span>
+          <div class="class-buttons">
+            <button type="button" class="btn-class" onclick="selectClass('5A')">5A</button>
+            <button type="button" class="btn-class" onclick="selectClass('5B')">5B</button>
+            <button type="button" class="btn-class" onclick="selectClass('5C')">5C</button>
+          </div>
+        </div>
+        <div class="class-row">
+          <span class="class-grade-label">Kelas 6</span>
+          <div class="class-buttons">
+            <button type="button" class="btn-class" onclick="selectClass('6A')">6A</button>
+            <button type="button" class="btn-class" onclick="selectClass('6B')">6B</button>
+            <button type="button" class="btn-class" onclick="selectClass('6C')">6C</button>
+            <button type="button" class="btn-class" onclick="selectClass('6D')">6D</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="class-footer-bar">
+        <span>Pilih rombel untuk membuka daftar peserta didik</span>
+        <button type="button" class="btn-logout-mini" onclick="logoutApp()">Keluar</button>
+      </div>
+    </div>
   </div>
 
   <div class="toolbar">
@@ -1027,6 +1206,7 @@
 
     function handleLogout() {
       sessionStorage.removeItem("rapor_auth");
+      sessionStorage.removeItem("rapor_selected_class");
       document.getElementById("loginUser").value = "";
       document.getElementById("loginPass").value = "";
       document.getElementById("loginError").textContent = "";
@@ -1123,6 +1303,35 @@
         btn.disabled = false;
         btn.innerHTML = origText;
       }
+    }
+
+    let selectedClass = sessionStorage.getItem("rapor_selected_class") || "";
+
+    function showClassSelector() {
+      const cs = document.getElementById("classScreen");
+      const fab = document.getElementById("fabDownloadPdf");
+      const loginLogo = document.querySelector(".login-card img");
+      const wrap = document.getElementById("classLogoWrap");
+      if (loginLogo && wrap && !wrap.innerHTML.trim()) {
+        wrap.innerHTML = `<img src="${loginLogo.src}" alt="Logo SDN Sendangmulyo 04" style="width:60px; height:60px; object-fit:contain;">`;
+      }
+      if (cs) cs.style.display = "flex";
+      if (fab) fab.style.display = "none";
+    }
+
+    function selectClass(clsName) {
+      selectedClass = clsName;
+      sessionStorage.setItem("rapor_selected_class", clsName);
+      const cs = document.getElementById("classScreen");
+      const fab = document.getElementById("fabDownloadPdf");
+      const badge = document.getElementById("activeClassBtn");
+      if (cs) cs.style.display = "none";
+      if (fab) fab.style.display = "inline-flex";
+      if (badge) badge.textContent = "🏫 Kelas " + clsName;
+      if (typeof renderStudentDropdown === "function") {
+        renderStudentDropdown();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     // EKSEKUSI SAAT APLIKASI DIBUKA
