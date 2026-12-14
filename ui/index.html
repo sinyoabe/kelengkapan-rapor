@@ -538,6 +538,17 @@
       .class-screen { display: none !important; }
     }
 
+    @keyframes floatLoginCard {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    .login-card {
+      animation: floatLoginCard 4s ease-in-out infinite;
+      will-change: transform;
+    }
+    .login-card:focus-within {
+      animation-play-state: paused;
+    }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
@@ -986,7 +997,7 @@
       const s = studentsData[idx];
       if (!s) return;
 
-      const nama = s.nama_siswa || "";
+      const nama = (s.nama_siswa || "").toUpperCase();
       const nisnNis = `${s.nisn || ""} / ${s.nis || ""}`.replace(/^ \/ | \/ $/g, "");
 
       document.getElementById("c_nama").textContent = nama;
@@ -1319,7 +1330,7 @@
       if (explicit) return explicit;
       const byNo = NO_ROMBEL_MAP[String(idx + 1)];
       if (byNo) return byNo;
-      const nm = (s.nama_siswa || "").trim().toUpperCase();
+      const nm = ((s.nama_siswa || "").toUpperCase()).trim().toUpperCase();
       return ROMBEL_MAP[nm] || "";
     }
 
@@ -1336,7 +1347,7 @@
       let nomorUrutKelas = 0;
 
       studentsData.forEach((s, idx) => {
-        const nama = (s.nama_siswa || "").trim();
+        const nama = ((s.nama_siswa || "").toUpperCase()).trim().toUpperCase();
         const stuCls = getStudentClassByIndex(s, idx);
         const matchClass = !selectedClass || stuCls === selectedClass.toUpperCase();
         const matchSearch = !q || nama.toLowerCase().includes(q);
@@ -1347,7 +1358,7 @@
           if (String(idx) === String(prevVal)) stillExists = true;
           const opt = document.createElement("option");
           opt.value = idx;
-          opt.textContent = `${nomorUrutKelas}. ${nama}`;
+          opt.textContent = `${nomorUrutKelas}. ${nama.toUpperCase()}`;
           select.appendChild(opt);
         }
       });
@@ -1378,7 +1389,7 @@
       if (explicit) return explicit;
       const byNo = NO_ROMBEL_MAP[String(idx + 1)];
       if (byNo) return byNo;
-      const nm = (s.nama_siswa || "").trim().toUpperCase();
+      const nm = ((s.nama_siswa || "").toUpperCase()).trim().toUpperCase();
       return ROMBEL_MAP[nm] || "";
     }
 
