@@ -625,7 +625,7 @@
 
       <div class="class-footer-bar">
         <span>Pilih rombel untuk membuka daftar peserta didik</span>
-        <button type="button" class="btn-logout-mini" onclick="logoutApp()">Keluar</button>
+      <button type="button" class="btn-logout-mini" onclick="logoutApp()">Keluar</button>
       </div>
     </div>
   </div>
@@ -651,6 +651,7 @@
       </select>
 
       <button class="btn btn-print" onclick="window.print()">🖨️ Print</button>
+      <button id="activeClassBtn" type="button" onclick="showClassSelector()" title="Pindah / Ganti Kelas" style="background:#2563eb; color:#ffffff; border:none; padding:6px 12px; border-radius:6px; font-weight:700; cursor:pointer; white-space:nowrap;">🏫 Ganti Kelas</button>
       <button class="btn btn-logout" onclick="handleLogout()" title="Kunci Aplikasi">Keluar</button>
     </div>
   </div>
@@ -1197,12 +1198,8 @@
       if (valid) {
         sessionStorage.setItem("rapor_auth", "1");
         document.getElementById("loginScreen").style.display = "none";
-        selectedClass = "";
-        sessionStorage.removeItem("rapor_selected_class");
-        showClassSelector();
-        loadRaporExcelAuto();
       
-        if (!sessionStorage.getItem("rapor_selected_class")) { showClassSelector(); } else { const b = document.getElementById("activeClassBtn"); if (b) b.textContent = "🏫 Kelas " + sessionStorage.getItem("rapor_selected_class"); }
+        selectedClass = ""; sessionStorage.removeItem("rapor_selected_class"); showClassSelector();
         } else {
         errEl.textContent = "Username atau password salah.";
         document.getElementById("loginPass").value = "";
@@ -1362,65 +1359,6 @@
       }
     }
 
-    async function loadRaporExcelAuto() {
-      try {
-        if (typeof studentsData !== "undefined" && Array.isArray(studentsData) && studentsData.length > 0) {
-          renderStudentDropdown();
-          return;
-        }
-        const res = await fetch("datasiswa.xlsx?v=" + Date.now());
-        if (!res.ok) throw new Error("Gagal mengambil datasiswa.xlsx");
-        const buf = await res.arrayBuffer();
-        const wb = XLSX.read(buf, { type: "array" });
-        const ws = wb.Sheets[wb.SheetNames[0]];
-        const rows = XLSX.utils.sheet_to_json(ws, { defval: "" });
-
-        const mapped = rows.map((r) => {
-          const obj = {};
-          for (const k of Object.keys(r)) {
-            obj[k.trim().toLowerCase().replace(/\s+/g, "_")] = r[k];
-            obj[k.trim()] = r[k];
-          }
-          obj.nama_siswa = r["Nama Peserta Didik"] || r["NAMA PESERTA DIDIK"] || r["Nama Siswa"] || r["NAMA SISWA"] || r["Nama"] || r["NAMA"] || obj.nama_siswa || "";
-          return obj;
-        }).filter(s => String(s.nama_siswa || "").trim() !== "");
-
-        if (typeof studentsData !== "undefined") {
-          studentsData.length = 0;
-          studentsData.push(...mapped);
-        } else {
-          window.studentsData = mapped;
-        }
-
-        const badge = document.querySelector(".status-badge, .badge, #statusBadge");
-        if (badge && badge.textContent.includes("Memuat")) {
-          badge.textContent = `Web Browser (${mapped.length} Siswa)`;
-          badge.style.background = "#16a34a";
-        }
-        renderStudentDropdown();
-      } catch (err) {
-        console.error("Auto-load Excel error:", err);
-      }
-    }
-
-    function ensureClassSwitcherButton() {
-      const toolbarLogout = document.querySelector('.toolbar button[onclick*="logoutApp"]');
-      if (!toolbarLogout) return;
-
-      let btn = document.getElementById("activeClassBtn");
-      if (!btn) {
-        btn = document.createElement("button");
-        btn.id = "activeClassBtn";
-        btn.type = "button";
-        btn.title = "Pindah / Ganti Kelas";
-        btn.style.cssText = "background:#2563eb; color:#ffffff; border:none; padding:6px 12px; border-radius:6px; font-size:13px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:5px; white-space:nowrap;";
-        btn.onclick = function() { showClassSelector(); };
-        toolbarLogout.parentNode.insertBefore(btn, toolbarLogout);
-      }
-      const cls = selectedClass || sessionStorage.getItem("rapor_selected_class") || "";
-      btn.textContent = cls ? `🏫 Kelas ${cls}` : "🏫 Ganti Kelas";
-    }
-
     function showClassSelector() {
       const cs = document.getElementById("classScreen");
       const fab = document.getElementById("fabDownloadPdf");
@@ -1431,7 +1369,15 @@
       }
       if (cs) cs.style.display = "flex";
       if (fab) fab.style.display = "none";
-      ensureClassSwitcherButton();
+    }
+
+    function getStudentClassByIndex(s, idx) {
+      const explicit = (s.kelas || s.KELAS || "").toString().trim().toUpperCase();
+      if (explicit) return explicit;
+      const byNo = NO_ROMBEL_MAP[String(idx + 1)];
+      if (byNo) return byNo;
+      const nm = (s.nama_siswa || "").trim().toUpperCase();
+      return ROMBEL_MAP[nm] || "";
     }
 
     function selectClass(clsName) {
@@ -1439,26 +1385,43 @@
       sessionStorage.setItem("rapor_selected_class", clsName);
       const cs = document.getElementById("classScreen");
       const fab = document.getElementById("fabDownloadPdf");
+      const badge = document.getElementById("activeClassBtn");
+      if (badge) badge.textContent = "🏫 Kelas " + clsName;
       if (cs) cs.style.display = "none";
       if (fab) fab.style.display = "inline-flex";
-      ensureClassSwitcherButton();
-      if (!studentsData || studentsData.length === 0) {
-        loadRaporExcelAuto();
-      } else {
+      if (badge) badge.textContent = "🏫 Kelas " + clsName;
+      if (typeof renderStudentDropdown === "function") {
         renderStudentDropdown();
       }
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     // EKSEKUSI SAAT APLIKASI DIBUKA
-    ensureClassSwitcherButton();
-    loadRaporExcelAuto();
-    if (sessionStorage.getItem("rapor_auth") === "1") {
-      document.getElementById("loginScreen").style.display = "none";
-      selectedClass = "";
-      sessionStorage.removeItem("rapor_selected_class");
-      showClassSelector();
-    }
+    (async function boot() {
+      if (sessionStorage.getItem("rapor_auth") === "1") {
+        document.getElementById("loginScreen").style.display = "none";
+      
+        selectedClass = ""; sessionStorage.removeItem("rapor_selected_class"); showClassSelector();
+        }
+      const savedLogo = localStorage.getItem("rapor_school_logo");
+      if (savedLogo) document.getElementById("schoolLogoImg").src = savedLogo;
+
+      // Coba muat dari Rust Embedded / datasiswa.xlsx terlebih dahulu
+      const loaded = await syncLocalDatasiswa(true);
+      if (!loaded) {
+        const cached = localStorage.getItem("rapor_students_cache");
+        if (cached) {
+          try {
+            const parsedCache = JSON.parse(cached);
+            if (Array.isArray(parsedCache) && parsedCache.length > 0) {
+              studentsData = parsedCache;
+            }
+          } catch (e) {}
+        }
+        populateDropdown();
+        renderStudent(0);
+      }
+    })();
   </script>
 </body>
 </html>
