@@ -1837,7 +1837,7 @@
       const isHiddenOverlay = (!cs || cs.style.display === "none") && (!ls || ls.style.display === "none");
       if (isHiddenOverlay && cls) {
         fabXls.style.setProperty("display", "inline-flex", "important");
-        fabXls.innerHTML = `📊 Download Excel (${cls})`;
+        fabXls.innerHTML = "📊 Download Excel";
       } else {
         fabXls.style.setProperty("display", "none", "important");
       }
