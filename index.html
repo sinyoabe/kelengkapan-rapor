@@ -391,7 +391,43 @@
     .btn-logout:hover { background: #dc2626; }
     @media print { .login-screen { display: none !important; } }
 
+    /* TOMBOL MELAYANG DOWNLOAD PDF */
+    .fab-pdf {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      z-index: 950;
+      background: linear-gradient(135deg, #dc2626, #ea580c);
+      color: #ffffff;
+      border: none;
+      border-radius: 50px;
+      padding: 14px 22px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 10px 25px rgba(220, 38, 38, 0.38);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .fab-pdf:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 14px 30px rgba(220, 38, 38, 0.48);
+    }
+    .fab-pdf:active {
+      transform: translateY(0);
+    }
+    .fab-pdf:disabled {
+      opacity: 0.75;
+      cursor: wait;
+    }
+    @media print {
+      .fab-pdf { display: none !important; }
+    }
+
   </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 </head>
 <body>
 
@@ -573,6 +609,11 @@
       </div>
     </div>
   </div>
+
+  <!-- TOMBOL MELAYANG DOWNLOAD PDF -->
+  <button id="fabDownloadPdf" class="fab-pdf" onclick="downloadStudentPDF()" title="Download PDF Kelengkapan Rapor Siswa Terpilih">
+    📥 Download PDF
+  </button>
 
   <script>
     function getTauriInvoke() {
@@ -990,6 +1031,58 @@
       document.getElementById("loginError").textContent = "";
       document.getElementById("loginScreen").style.display = "flex";
       document.getElementById("loginUser").focus();
+    }
+
+    async function downloadStudentPDF() {
+      const btn = document.getElementById("fabDownloadPdf");
+      const origText = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = "⏳ Membuat PDF...";
+
+      try {
+        const idx = Number(document.getElementById("studentSelect").value || 0);
+        const s = studentsData[idx] || {};
+        const safeName = (s.nama_siswa || "Peserta_Didik")
+          .trim()
+          .replace(/[^a-zA-Z0-9\s_-]/g, "")
+          .replace(/\s+/g, "_");
+        const filename = `Kelengkapan_Rapor_${safeName}.pdf`;
+
+        const container = document.querySelector(".preview-container");
+        const pages = container.querySelectorAll(".page");
+
+        // Rapikan sementara gap/bayangan agar pas 4 halaman A4 utuh saat dirender ke PDF
+        const origStyle = container.getAttribute("style") || "";
+        container.style.padding = "0";
+        container.style.gap = "0";
+        pages.forEach(p => {
+          p.style.boxShadow = "none";
+          p.style.margin = "0";
+        });
+
+        const opt = {
+          margin: 0,
+          filename: filename,
+          image: { type: "jpeg", quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true, logging: false },
+          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+          pagebreak: { mode: ["css", "legacy"] }
+        };
+
+        await html2pdf().set(opt).from(container).save();
+
+        // Kembalikan tampilan preview layar
+        container.setAttribute("style", origStyle);
+        pages.forEach(p => {
+          p.style.boxShadow = "";
+          p.style.margin = "";
+        });
+      } catch (err) {
+        alert("Gagal membuat PDF: " + err);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origText;
+      }
     }
 
     // EKSEKUSI SAAT APLIKASI DIBUKA
