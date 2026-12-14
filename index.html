@@ -615,6 +615,25 @@
       background: #0ea5e9;
       box-shadow: 0 0 8px rgba(14, 165, 233, 0.85);
     }
+    @keyframes classRowSlideIn {
+      0% {
+        opacity: 0;
+        transform: translateX(-55px);
+      }
+      75% {
+        opacity: 1;
+        transform: translateX(4px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    .class-row-slide {
+      opacity: 0;
+      animation: classRowSlideIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      will-change: transform, opacity;
+    }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
@@ -1436,6 +1455,24 @@
         if (typeof renderStudent === "function") renderStudent(Number(select.value));
         if (typeof renderPreview === "function") renderPreview(Number(select.value));
       }
+    }
+
+    function animateClassRowsSlider() {
+      const cs = document.getElementById("classScreen");
+      if (!cs) return;
+      // Cari semua baris rombel (Kelas 1 s.d. Kelas 6) di dalam #classScreen
+      const allDivs = Array.from(cs.querySelectorAll("div"));
+      const rows = allDivs.filter(el => {
+        const txt = (el.firstElementChild && el.firstElementChild.textContent || "").trim();
+        return /^Kelas\s*[1-6]$/i.test(txt) && el.querySelectorAll("button").length >= 2;
+      });
+      rows.forEach((row, idx) => {
+        row.classList.remove("class-row-slide");
+        row.style.animationDelay = "";
+        void row.offsetWidth; // trigger reflow agar animasi selalu berulang saat halaman dibuka
+        row.style.animationDelay = (idx * 0.08) + "s";
+        row.classList.add("class-row-slide");
+      });
     }
 
     function showClassSelector() {
