@@ -856,6 +856,26 @@
       background: #ea580c;
       transform: scale(1.06);
     }
+    #floatingClassBadge {
+      position: fixed !important;
+      right: 24px !important;
+      bottom: 184px !important;
+      z-index: 998 !important;
+      width: 195px !important;
+      text-align: center !important;
+      font-size: 46px !important;
+      font-weight: 800 !important;
+      line-height: 1.05 !important;
+      letter-spacing: 1px !important;
+      color: #1d4ed8 !important;
+      text-shadow: 0 2px 10px rgba(255, 255, 255, 0.9), 0 4px 12px rgba(29, 78, 216, 0.22) !important;
+      user-select: none !important;
+      pointer-events: none !important;
+      display: none;
+    }
+    @media print {
+      #floatingClassBadge { display: none !important; }
+    }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
@@ -2139,8 +2159,13 @@
         : (sessionStorage.getItem("rapor_selected_class") || "");
       const isHiddenOverlay = (!cs || cs.style.display === "none") && (!ls || ls.style.display === "none");
 
+      const badge = document.getElementById("floatingClassBadge");
       if (isHiddenOverlay && cls) {
         btn.style.setProperty("display", "inline-flex", "important");
+        if (badge) {
+          badge.textContent = cls;
+          badge.style.setProperty("display", "block", "important");
+        }
         const activeSelect = document.querySelector("select");
         const key = cls + "_" + (activeSelect ? activeSelect.value : "");
         if (__studentPanelOpen && key !== __lastRenderedPanelKey) {
@@ -2149,11 +2174,19 @@
         }
       } else {
         btn.style.setProperty("display", "none", "important");
+        if (badge) badge.style.setProperty("display", "none", "important");
         if (panel && __studentPanelOpen) toggleStudentSidePanel(false);
       }
     }
 
     (function initStudentSideDrawer() {
+      if (!document.getElementById("floatingClassBadge")) {
+        const badge = document.createElement("div");
+        badge.id = "floatingClassBadge";
+        badge.textContent = "";
+        document.body.appendChild(badge);
+      }
+
       if (!document.getElementById("fabStudentDrawerBtn")) {
         const btn = document.createElement("button");
         btn.id = "fabStudentDrawerBtn";
