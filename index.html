@@ -625,7 +625,8 @@
 
       <div class="class-footer-bar">
         <span>Pilih rombel untuk membuka daftar peserta didik</span>
-        <button type="button" class="btn-logout-mini" onclick="logoutApp()">Keluar</button>
+        <button id="activeClassBtn" class="btn-blue" onclick="showClassSelector()" title="Ganti Kelas">🏫 Ganti Kelas</button>
+      <button type="button" class="btn-logout-mini" onclick="logoutApp()">Keluar</button>
       </div>
     </div>
   </div>
@@ -1197,7 +1198,9 @@
       if (valid) {
         sessionStorage.setItem("rapor_auth", "1");
         document.getElementById("loginScreen").style.display = "none";
-      } else {
+      
+        if (!sessionStorage.getItem("rapor_selected_class")) { showClassSelector(); } else { const b = document.getElementById("activeClassBtn"); if (b) b.textContent = "🏫 Kelas " + sessionStorage.getItem("rapor_selected_class"); }
+        } else {
         errEl.textContent = "Username atau password salah.";
         document.getElementById("loginPass").value = "";
         document.getElementById("loginPass").focus();
@@ -1338,7 +1341,9 @@
     (async function boot() {
       if (sessionStorage.getItem("rapor_auth") === "1") {
         document.getElementById("loginScreen").style.display = "none";
-      }
+      
+        if (!sessionStorage.getItem("rapor_selected_class")) { showClassSelector(); } else { const b = document.getElementById("activeClassBtn"); if (b) b.textContent = "🏫 Kelas " + sessionStorage.getItem("rapor_selected_class"); }
+        }
       const savedLogo = localStorage.getItem("rapor_school_logo");
       if (savedLogo) document.getElementById("schoolLogoImg").src = savedLogo;
 
