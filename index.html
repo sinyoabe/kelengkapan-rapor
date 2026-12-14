@@ -642,6 +642,33 @@
       border-color: rgba(253, 186, 116, 0.65) !important;
       box-shadow: 0 4px 14px rgba(249, 115, 22, 0.20) !important;
     }
+    #fabDownloadExcel {
+      position: fixed;
+      right: 24px;
+      bottom: 76px;
+      z-index: 998;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #ffffff;
+      border: none;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 6px 18px rgba(22, 163, 74, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    #fabDownloadExcel:hover {
+      transform: translateY(-2px);
+      background: linear-gradient(135deg, #15803d, #166534);
+      box-shadow: 0 8px 22px rgba(22, 163, 74, 0.45);
+    }
+    @media print {
+      #fabDownloadExcel { display: none !important; }
+    }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
@@ -1587,6 +1614,115 @@
         wrap.appendChild(r2);
         wrap.appendChild(loginImg);
       }
+    })();
+  
+    function updateExcelFabVisibility() {
+      const fabPdf = document.getElementById("fabDownloadPdf");
+      const fabXls = document.getElementById("fabDownloadExcel");
+      const cs = document.getElementById("classScreen");
+      const ls = document.getElementById("loginScreen");
+      if (!fabXls) return;
+
+      const cls = (typeof selectedClass !== "undefined" && selectedClass)
+        ? selectedClass
+        : (sessionStorage.getItem("rapor_selected_class") || "");
+
+      const isHiddenOverlay = (!cs || cs.style.display === "none") && (!ls || ls.style.display === "none");
+      if (isHiddenOverlay && cls) {
+        fabXls.style.display = "inline-flex";
+        fabXls.innerHTML = `📊 Download Excel (${cls})`;
+      } else {
+        fabXls.style.display = "none";
+      }
+    }
+
+    function downloadClassExcel() {
+      if (typeof XLSX === "undefined") {
+        alert("Library Excel belum siap, silakan tunggu sebentar atau refresh halaman.");
+        return;
+      }
+      const cls = (typeof selectedClass !== "undefined" && selectedClass)
+        ? selectedClass
+        : (sessionStorage.getItem("rapor_selected_class") || "");
+
+      if (!cls) {
+        alert("Silakan pilih kelas terlebih dahulu.");
+        return;
+      }
+
+      const list = Array.isArray(studentsData) ? studentsData : [];
+      const classStudents = [];
+      list.forEach((s, idx) => {
+        const sCls = typeof getStudentClassByIndex === "function"
+          ? getStudentClassByIndex(s, idx)
+          : (s.kelas || s.rombel || "");
+        if (String(sCls).trim().toUpperCase() === String(cls).trim().toUpperCase()) {
+          classStudents.push(s);
+        }
+      });
+
+      if (classStudents.length === 0) {
+        alert(`Data siswa untuk Kelas ${cls} tidak ditemukan.`);
+        return;
+      }
+
+      // Susun data rapi per kolom standar Kelengkapan Rapor SD
+      const rows = classStudents.map((s, i) => ({
+        "No": i + 1,
+        "Kelas": cls,
+        "Nama Peserta Didik": String(s.nama_siswa || s.nama || "").trim().toUpperCase(),
+        "NISN": String(s.nisn || "").trim(),
+        "NIS": String(s.nis || "").trim(),
+        "Tempat Lahir": String(s.tempat_lahir || "").trim(),
+        "Tanggal Lahir": String(s.tanggal_lahir || "").trim(),
+        "Jenis Kelamin": String(s.jenis_kelamin || s.jk || "").trim(),
+        "Agama": String(s.agama || "").trim(),
+        "Pendidikan Sebelumnya": String(s.pendidikan_sebelumnya || s.asal_tk || "").trim(),
+        "Alamat Peserta Didik": String(s.alamat_siswa || s.alamat || "").trim(),
+        "Nama Ayah": String(s.nama_ayah || "").trim(),
+        "Nama Ibu": String(s.nama_ibu || "").trim(),
+        "Pekerjaan Ayah": String(s.pekerjaan_ayah || "").trim(),
+        "Pekerjaan Ibu": String(s.pekerjaan_ibu || "").trim(),
+        "Alamat Orang Tua (Jalan)": String(s.jalan_ortu || s.alamat_ortu || "").trim(),
+        "Kelurahan/Desa": String(s.kelurahan || s.desa || "").trim(),
+        "Kecamatan": String(s.kecamatan || "").trim(),
+        "Kabupaten/Kota": String(s.kabupaten || s.kota || "").trim(),
+        "Provinsi": String(s.provinsi || "").trim(),
+        "Nama Wali": String(s.nama_wali || "").trim(),
+        "Pekerjaan Wali": String(s.pekerjaan_wali || "").trim(),
+        "Alamat Wali": String(s.alamat_wali || "").trim()
+      }));
+
+      const ws = XLSX.utils.json_to_sheet(rows);
+
+      // Atur lebar setiap kolom secara otomatis agar teks tidak terpotong saat dibuka di Excel
+      const headers = Object.keys(rows[0]);
+      ws["!cols"] = headers.map((h) => {
+        let maxLen = h.length + 3;
+        rows.forEach((r) => {
+          const val = String(r[h] || "");
+          if (val.length + 3 > maxLen) maxLen = Math.min(val.length + 3, 45);
+        });
+        return { wch: maxLen };
+      });
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, `Kelas ${cls}`);
+      XLSX.writeFile(wb, `Data_Rapor_SDN_Sendangmulyo_04_Kelas_${cls}.xlsx`);
+    }
+
+    (function initExcelFabButton() {
+      if (!document.getElementById("fabDownloadExcel")) {
+        const btn = document.createElement("button");
+        btn.id = "fabDownloadExcel";
+        btn.type = "button";
+        btn.title = "Download Data Excel 1 Rombel";
+        btn.innerHTML = "📊 Download Excel";
+        btn.onclick = downloadClassExcel;
+        document.body.appendChild(btn);
+      }
+      updateExcelFabVisibility();
+      setInterval(updateExcelFabVisibility, 600);
     })();
   </script>
 </body>
