@@ -615,14 +615,14 @@
       background: #0ea5e9;
       box-shadow: 0 0 8px rgba(14, 165, 233, 0.85);
     }
-    @keyframes classRowSlideIn {
+    @keyframes classRowSreet {
       0% {
         opacity: 0;
-        transform: translateX(-55px);
+        transform: translateX(-90px);
       }
       75% {
         opacity: 1;
-        transform: translateX(4px);
+        transform: translateX(6px);
       }
       100% {
         opacity: 1;
@@ -630,8 +630,7 @@
       }
     }
     .class-row-slide {
-      opacity: 0;
-      animation: classRowSlideIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: classRowSreet 0.65s cubic-bezier(0.22, 1, 0.36, 1) both !important;
       will-change: transform, opacity;
     }
   </style>
@@ -1460,20 +1459,40 @@
     function animateClassRowsSlider() {
       const cs = document.getElementById("classScreen");
       if (!cs) return;
-      // Cari semua baris rombel (Kelas 1 s.d. Kelas 6) di dalam #classScreen
-      const allDivs = Array.from(cs.querySelectorAll("div"));
-      const rows = allDivs.filter(el => {
-        const txt = (el.firstElementChild && el.firstElementChild.textContent || "").trim();
-        return /^Kelas\s*[1-6]$/i.test(txt) && el.querySelectorAll("button").length >= 2;
+      const btns = Array.from(cs.querySelectorAll('button[onclick*="selectClass"]'));
+      const rowSet = new Set();
+      btns.forEach(btn => {
+        // Ambil baris pembungkus tiap rombel (Kelas 1 s.d. Kelas 6)
+        let row = btn.parentElement;
+        if (row && row.parentElement && row.parentElement.querySelectorAll('button[onclick*="selectClass"]').length < 15) {
+          row = row.parentElement;
+        }
+        if (row && row !== cs) rowSet.add(row);
       });
+      const rows = Array.from(rowSet);
       rows.forEach((row, idx) => {
         row.classList.remove("class-row-slide");
         row.style.animationDelay = "";
-        void row.offsetWidth; // trigger reflow agar animasi selalu berulang saat halaman dibuka
-        row.style.animationDelay = (idx * 0.08) + "s";
+        void row.offsetWidth;
+        row.style.animationDelay = (idx * 0.09) + "s";
         row.classList.add("class-row-slide");
       });
     }
+
+    // Otomatis jalankan animasi sreeetttt setiap kali layar pilihan kelas muncul
+    (function watchClassScreenOpen() {
+      const cs = document.getElementById("classScreen");
+      if (!cs) return;
+      const obs = new MutationObserver(() => {
+        if (cs.style.display !== "none" && getComputedStyle(cs).display !== "none") {
+          animateClassRowsSlider();
+        }
+      });
+      obs.observe(cs, { attributes: true, attributeFilter: ["style", "class"] });
+      if (cs.style.display !== "none" && getComputedStyle(cs).display !== "none") {
+        setTimeout(animateClassRowsSlider, 60);
+      }
+    })();
 
     function showClassSelector() {
       const cs = document.getElementById("classScreen");
