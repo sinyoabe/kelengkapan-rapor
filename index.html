@@ -540,14 +540,13 @@
 
     @keyframes floatLoginCard {
       0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-10px); }
+      50% { transform: translateY(-12px); }
     }
-    .login-card {
-      animation: floatLoginCard 4s ease-in-out infinite;
+    #loginScreen > div,
+    .login-card,
+    .login-box {
+      animation: floatLoginCard 3.6s ease-in-out infinite !important;
       will-change: transform;
-    }
-    .login-card:focus-within {
-      animation-play-state: paused;
     }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
