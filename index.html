@@ -427,8 +427,8 @@
     }
 
   </style>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 </head>
 <body>
 
@@ -1034,6 +1034,24 @@
       document.getElementById("loginUser").focus();
     }
 
+    function loadScriptFallback(urls) {
+      return new Promise(async (resolve, reject) => {
+        for (const url of urls) {
+          try {
+            await new Promise((res, rej) => {
+              const s = document.createElement("script");
+              s.src = url;
+              s.onload = res;
+              s.onerror = rej;
+              document.head.appendChild(s);
+            });
+            return resolve();
+          } catch (_) {}
+        }
+        reject(new Error("Gagal memuat library dari CDN. Periksa koneksi internet."));
+      });
+    }
+
     async function downloadStudentPDF() {
       const btn = document.getElementById("fabDownloadPdf");
       const origText = btn.innerHTML;
@@ -1041,6 +1059,21 @@
       btn.innerHTML = "⏳ Membuat PDF...";
 
       try {
+        if (typeof window.html2canvas !== "function") {
+          await loadScriptFallback([
+            "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js",
+            "https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js",
+            "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"
+          ]);
+        }
+        if (!window.jspdf || typeof window.jspdf.jsPDF !== "function") {
+          await loadScriptFallback([
+            "https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js",
+            "https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js",
+            "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"
+          ]);
+        }
+
         const idx = Number(document.getElementById("studentSelect").value || 0);
         const s = studentsData[idx] || {};
         const safeName = (s.nama_siswa || "Peserta_Didik")
@@ -1065,7 +1098,7 @@
           const prevShadow = pageEl.style.boxShadow;
           pageEl.style.boxShadow = "none";
 
-          const canvas = await html2canvas(pageEl, {
+          const canvas = await window.html2canvas(pageEl, {
             scale: 2,
             useCORS: true,
             logging: false,
