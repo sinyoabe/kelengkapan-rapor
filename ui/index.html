@@ -1405,10 +1405,11 @@
       sessionStorage.setItem("rapor_selected_class", clsName);
       const cs = document.getElementById("classScreen");
       const fab = document.getElementById("fabDownloadPdf");
-      const badge = document.getElementById("activeClassBtn");
       if (cs) cs.style.display = "none";
       if (fab) fab.style.display = "inline-flex";
-      ensureClassSwitcherButton();
+      if (typeof ensureClassSwitcherButton === "function") {
+        ensureClassSwitcherButton();
+      }
       const badge = document.getElementById("activeClassBtn");
       if (badge) badge.textContent = "🏫 Kelas " + clsName;
       if (typeof renderStudentDropdown === "function") {
