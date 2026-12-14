@@ -1200,6 +1200,7 @@
         selectedClass = "";
         sessionStorage.removeItem("rapor_selected_class");
         showClassSelector();
+        if (typeof initApp === "function") initApp();
       
         if (!sessionStorage.getItem("rapor_selected_class")) { showClassSelector(); } else { const b = document.getElementById("activeClassBtn"); if (b) b.textContent = "🏫 Kelas " + sessionStorage.getItem("rapor_selected_class"); }
         } else {
@@ -1362,41 +1363,20 @@
     }
 
     function ensureClassSwitcherButton() {
-      const logoutBtn = document.querySelector('button[onclick*="logoutApp"]');
-      if (!logoutBtn) return;
+      const toolbarLogout = document.querySelector('.toolbar button[onclick*="logoutApp"]');
+      if (!toolbarLogout) return;
 
       let btn = document.getElementById("activeClassBtn");
       if (!btn) {
         btn = document.createElement("button");
         btn.id = "activeClassBtn";
         btn.type = "button";
-        btn.className = "btn-blue";
         btn.title = "Pindah / Ganti Kelas";
-        btn.style.cssText = "background:#2563eb; color:#ffffff; border:none; padding:6px 12px; border-radius:6px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:5px; white-space:nowrap;";
+        btn.style.cssText = "background:#2563eb; color:#ffffff; border:none; padding:6px 12px; border-radius:6px; font-size:13px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:5px; white-space:nowrap;";
         btn.onclick = function() { showClassSelector(); };
-        logoutBtn.parentNode.insertBefore(btn, logoutBtn);
+        toolbarLogout.parentNode.insertBefore(btn, toolbarLogout);
       }
       const cls = selectedClass || sessionStorage.getItem("rapor_selected_class") || "";
-      btn.textContent = cls ? `🏫 Kelas ${cls}` : "🏫 Ganti Kelas";
-    }
-    window.addEventListener("DOMContentLoaded", ensureClassSwitcherButton);
-    setTimeout(ensureClassSwitcherButton, 300);
-
-    function ensureClassSwitcherButton() {
-      const logoutBtn = document.querySelector('button[onclick*="logoutApp"]');
-      if (!logoutBtn) return;
-
-      let btn = document.getElementById("activeClassBtn");
-      if (!btn) {
-        btn = document.createElement("button");
-        btn.id = "activeClassBtn";
-        btn.type = "button";
-        btn.title = "Pindah / Ganti Kelas";
-        btn.style.cssText = "background:#2563eb; color:#ffffff; border:none; padding:6px 12px; border-radius:6px; font-size:13px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:5px; white-space:nowrap; margin-right:6px;";
-        btn.onclick = function() { showClassSelector(); };
-        logoutBtn.parentNode.insertBefore(btn, logoutBtn);
-      }
-      const cls = selectedClass || "";
       btn.textContent = cls ? `🏫 Kelas ${cls}` : "🏫 Ganti Kelas";
     }
 
@@ -1428,21 +1408,14 @@
     }
 
     // EKSEKUSI SAAT APLIKASI DIBUKA
-    window.addEventListener("DOMContentLoaded", () => {
-      ensureClassSwitcherButton();
-      if (sessionStorage.getItem("rapor_auth") === "1") {
-        document.getElementById("loginScreen").style.display = "none";
-        selectedClass = "";
-        sessionStorage.removeItem("rapor_selected_class");
-        showClassSelector();
-        // Setiap refresh halaman, selalu tampilkan layar pilih kelas terlebih dahulu
-        selectedClass = "";
-        sessionStorage.removeItem("rapor_selected_class");
-        showClassSelector();
-      }
-    });
-    setInterval(ensureClassSwitcherButton, 1000);
-
+    ensureClassSwitcherButton();
+    if (sessionStorage.getItem("rapor_auth") === "1") {
+      document.getElementById("loginScreen").style.display = "none";
+      selectedClass = "";
+      sessionStorage.removeItem("rapor_selected_class");
+      showClassSelector();
+      if (typeof initApp === "function") initApp();
+    }
   </script>
 </body>
 </html>
