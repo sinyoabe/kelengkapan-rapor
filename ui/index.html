@@ -845,7 +845,7 @@
 
       // Fallback ambil langsung dari /datasiswa.xlsx
       try {
-        const res = await fetch("/datasiswa.xlsx?t=" + Date.now());
+        const res = await fetch("./datasiswa.xlsx?t=" + Date.now());
         if (res.ok) {
           const buf = await res.arrayBuffer();
           const wb = XLSX.read(new Uint8Array(buf), { type: "array" });
