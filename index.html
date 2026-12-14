@@ -548,6 +548,73 @@
       animation: floatLoginCard 3.6s ease-in-out infinite !important;
       will-change: transform;
     }
+    @keyframes orbitSpinCW {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes orbitSpinCCW {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    .logo-orbit-wrap {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 10px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo-orbit-wrap img {
+      position: relative;
+      z-index: 2;
+      width: 66px !important;
+      height: 66px !important;
+      object-fit: contain;
+      margin: 0 !important;
+    }
+    .electron-ring {
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(37, 99, 235, 0.30);
+      animation: orbitSpinCW 9s linear infinite;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .electron-ring::after {
+      content: "";
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      width: 7px;
+      height: 7px;
+      margin-left: -3.5px;
+      border-radius: 50%;
+      background: #2563eb;
+      box-shadow: 0 0 8px rgba(37, 99, 235, 0.85);
+    }
+    .electron-ring-2 {
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      border: 1px solid rgba(14, 165, 233, 0.22);
+      animation: orbitSpinCCW 13s linear infinite;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .electron-ring-2::after {
+      content: "";
+      position: absolute;
+      bottom: -3.5px;
+      left: 50%;
+      width: 6px;
+      height: 6px;
+      margin-left: -3px;
+      border-radius: 50%;
+      background: #0ea5e9;
+      box-shadow: 0 0 8px rgba(14, 165, 233, 0.85);
+    }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
@@ -1432,6 +1499,23 @@
         }
         populateDropdown();
         renderStudent(0);
+      }
+    })();
+  
+    // Bungkus logo sekolah di layar login dengan cincin orbit elektron halus
+    (function attachLogoElectronOrbit() {
+      const loginImg = document.querySelector("#loginScreen img");
+      if (loginImg && !loginImg.parentElement.classList.contains("logo-orbit-wrap")) {
+        const wrap = document.createElement("div");
+        wrap.className = "logo-orbit-wrap";
+        const r1 = document.createElement("span");
+        r1.className = "electron-ring";
+        const r2 = document.createElement("span");
+        r2.className = "electron-ring-2";
+        loginImg.parentNode.insertBefore(wrap, loginImg);
+        wrap.appendChild(r1);
+        wrap.appendChild(r2);
+        wrap.appendChild(loginImg);
       }
     })();
   </script>
