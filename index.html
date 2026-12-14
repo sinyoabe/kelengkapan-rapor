@@ -1352,9 +1352,10 @@
 
       if (firstMatchedIdx !== null) {
         select.value = stillExists ? prevVal : String(firstMatchedIdx);
-        if (typeof renderPreview === "function") {
-          renderPreview(Number(select.value));
-        }
+        select.dispatchEvent(new Event("change"));
+        if (typeof updatePreview === "function") updatePreview(Number(select.value));
+        if (typeof renderStudent === "function") renderStudent(Number(select.value));
+        if (typeof renderPreview === "function") renderPreview(Number(select.value));
       }
     }
 
