@@ -1051,29 +1051,39 @@
         const pages = Array.from(document.querySelectorAll(".preview-container .page"));
         if (!pages.length) return;
 
-        let pdf = null;
+        // Gunakan jsPDF & html2canvas langsung agar tidak ada auto-pagebreak/halaman kosong
+        const JsPDFConstructor = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
+        const pdf = new JsPDFConstructor({
+          orientation: "portrait",
+          unit: "mm",
+          format: "a4",
+          compress: true
+        });
 
         for (let i = 0; i < pages.length; i++) {
-          const worker = html2pdf()
-            .set({
-              html2canvas: { scale: 2, useCORS: true, logging: false, scrollY: 0 },
-              jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
-            })
-            .from(pages[i]);
+          const pageEl = pages[i];
+          const prevShadow = pageEl.style.boxShadow;
+          pageEl.style.boxShadow = "none";
 
-          const canvas = await worker.toCanvas().get("canvas");
+          const canvas = await html2canvas(pageEl, {
+            scale: 2,
+            useCORS: true,
+            logging: false,
+            backgroundColor: "#ffffff",
+            scrollX: 0,
+            scrollY: -window.scrollY
+          });
+
+          pageEl.style.boxShadow = prevShadow;
+
           const imgData = canvas.toDataURL("image/jpeg", 0.98);
-
-          if (i === 0) {
-            pdf = await worker.get("pdf");
-          } else {
+          if (i > 0) {
             pdf.addPage("a4", "portrait");
           }
-
           pdf.addImage(imgData, "JPEG", 0, 0, 210, 297);
         }
 
-        if (pdf) pdf.save(filename);
+        pdf.save(filename);
       } catch (err) {
         alert("Gagal membuat PDF: " + err);
       } finally {
