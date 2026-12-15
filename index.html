@@ -876,6 +876,19 @@
     @media print {
       #floatingClassBadge { display: none !important; }
     }
+    /* Pastikan seluruh tombol mengambang & badge kelas BENAR-BENAR hilang saat print */
+    @media print {
+      #floatingClassBadge,
+      #fabStudentDrawerBtn,
+      #fabDownloadExcel,
+      #fabDownloadPdf,
+      .fab-pdf,
+      #studentSidePanel {
+        display: none !important;
+        visibility: hidden !important;
+        opacity: 0 !important;
+      }
+    }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
@@ -1169,7 +1182,7 @@
         wali_pekerjaan: "",
         wali_alamat: "",
         titimangsa: "Semarang, 01 Juli 2021",
-        kepala_sekolah: "Rosamaji, S.Pd. , M.Pd.",
+        kepala_sekolah: "Rosamaji, S.Pd., M.Pd.",
         nip_kepala_sekolah: "196706112008011011",
         nama_sekolah: "SD NEGERI SENDANGMULYO 04",
         npsn: "20337856",
@@ -1290,7 +1303,7 @@
             wali_pekerjaan: waliNama ? getD(r, "wali_pekerjaan") : "",
             wali_alamat: "",
             titimangsa: "Semarang, 14 Juli 2026",
-            kepala_sekolah: "Rosamaji, S.Pd. , M.Pd.",
+            kepala_sekolah: "Rosamaji, S.Pd., M.Pd.",
             nip_kepala_sekolah: "196706112008011011",
             nama_sekolah: schoolName,
             npsn: "20337856",
@@ -2216,6 +2229,30 @@
       syncStudentDrawerVisibility();
       setInterval(syncStudentDrawerVisibility, 500);
     })();
+  
+    // Bersihkan penulisan tanda tangan & pastikan elemen mengambang disembunyikan tepat sebelum dialog Print muncul
+    function polishSignatureBlock() {
+      document.querySelectorAll("div, p, span, td, b, strong, u").forEach(el => {
+        if (el.children.length === 0 && el.textContent.includes("S.Pd. , M.Pd.")) {
+          el.textContent = el.textContent.replace("S.Pd. , M.Pd.", "S.Pd., M.Pd.");
+        }
+      });
+    }
+
+    window.addEventListener("beforeprint", () => {
+      ["floatingClassBadge", "fabStudentDrawerBtn", "fabDownloadExcel", "fabDownloadPdf", "studentSidePanel"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.setProperty("display", "none", "important");
+      });
+      polishSignatureBlock();
+    });
+
+    window.addEventListener("afterprint", () => {
+      if (typeof syncStudentDrawerVisibility === "function") syncStudentDrawerVisibility();
+      if (typeof updateExcelFabVisibility === "function") updateExcelFabVisibility();
+    });
+
+    setInterval(polishSignatureBlock, 800);
   </script>
 </body>
 </html>
