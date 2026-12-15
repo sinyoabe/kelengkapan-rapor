@@ -1302,7 +1302,7 @@
             wali_nama: waliNama,
             wali_pekerjaan: waliNama ? getD(r, "wali_pekerjaan") : "",
             wali_alamat: "",
-            titimangsa: "Semarang, 14 Juli 2026",
+            titimangsa: "Semarang, 13 Juli 2026",
             kepala_sekolah: "Rosamaji, S.Pd., M.Pd.",
             nip_kepala_sekolah: "196706112008011011",
             nama_sekolah: schoolName,
@@ -2233,7 +2233,8 @@
     // Bersihkan penulisan tanda tangan & pastikan elemen mengambang disembunyikan tepat sebelum dialog Print muncul
     function polishSignatureBlock() {
       document.querySelectorAll("div, p, span, td, b, strong, u").forEach(el => {
-        if (el.children.length === 0 && el.textContent.includes("S.Pd. , M.Pd.")) {
+        if (el.children.length === 0 && (el.textContent.includes("S.Pd. , M.Pd.") || el.textContent.includes("14 Juli 2026"))) {
+          el.textContent = el.textContent.replace("14 Juli 2026", "13 Juli 2026");
           el.textContent = el.textContent.replace("S.Pd. , M.Pd.", "S.Pd., M.Pd.");
         }
       });
